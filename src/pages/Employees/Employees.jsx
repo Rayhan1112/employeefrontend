@@ -78,13 +78,31 @@ const Employees = () => {
 
   const handleSave = (e) => {
     e.preventDefault();
+    const rawDepts = deptData?.data || [];
+    const deptsList = Array.isArray(rawDepts) ? rawDepts : [];
+    const matchedDept = deptsList.find(d => (d.departmentName || d.name) === formData.department);
+
+    const payload = {
+      fullName: formData.fullName,
+      email: formData.email || `emp_${Date.now()}@polymerx.com`,
+      designation: formData.designation,
+      joiningDate: formData.joiningDate || '2026-07-09',
+      status: formData.status || 'Active',
+      rating: Number(formData.rating) || 4.0,
+      phone: formData.phone || '+91 9800000000',
+    };
+
+    if (matchedDept && matchedDept._id && matchedDept._id.match(/^[0-9a-fA-F]{24}$/)) {
+      payload.department = matchedDept._id;
+    }
+
     if (editingEmployee) {
-      updateMutation.mutate({ id: editingEmployee._id, data: formData });
+      updateMutation.mutate({ id: editingEmployee._id, data: payload });
     } else {
       const nextNum = 1000 + employeesList.length + 1;
       createMutation.mutate({
-        ...formData,
-        employeeId: `PX-${nextNum}`
+        ...payload,
+        employeeId: `PX-${nextNum}`,
       });
     }
   };

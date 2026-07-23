@@ -6,8 +6,8 @@ import { FiLock, FiMail, FiUser, FiShield, FiArrowRight } from 'react-icons/fi';
 const Login = () => {
   const [isSignup, setIsSignup] = useState(false);
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('admin@polymerx.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [role, setRole] = useState('Admin');
 
   const { login, register, loading } = useAuth();
@@ -16,11 +16,15 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isSignup) {
-      const success = await register({ name, email, password, role });
-      if (success) navigate('/dashboard');
+      const loggedUser = await register({ name, email, password, role });
+      if (loggedUser) {
+        navigate('/dashboard', { replace: true });
+      }
     } else {
-      const success = await login({ email, password });
-      if (success) navigate('/dashboard');
+      const loggedUser = await login({ email, password });
+      if (loggedUser) {
+        navigate('/dashboard', { replace: true });
+      }
     }
   };
 

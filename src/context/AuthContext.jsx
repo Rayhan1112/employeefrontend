@@ -31,37 +31,39 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     try {
       const res = await authService.login(credentials);
-      if (res.success) {
-        setToken(res.token);
-        setUser(res.user);
-        localStorage.setItem('hrms_token', res.token);
-        localStorage.setItem('hrms_user', JSON.stringify(res.user));
-        toast.success(`Welcome back, ${res.user.name || 'User'}!`);
-        return true;
+      if (res.success || res.token || res.data?.token) {
+        const token = res.token || res.data?.token;
+        const userData = res.user || res.data;
+        setToken(token);
+        setUser(userData);
+        localStorage.setItem('hrms_token', token);
+        localStorage.setItem('hrms_user', JSON.stringify(userData));
+        toast.success(`Welcome back, ${userData.name || 'User'}!`);
+        return userData;
       }
     } catch (err) {
-      return false;
+      return null;
     } finally {
       setLoading(false);
     }
   };
 
-  const register = async (userData) => {
+  const register = async (userDataInput) => {
     setLoading(true);
     try {
-      const res = await authService.register(userData);
-      if (res.success || res.data?.token) {
-        const token = res.token || res.data.token;
-        const user = res.user || res.data;
+      const res = await authService.register(userDataInput);
+      if (res.success || res.token || res.data?.token) {
+        const token = res.token || res.data?.token;
+        const userData = res.user || res.data;
         setToken(token);
-        setUser(user);
+        setUser(userData);
         localStorage.setItem('hrms_token', token);
-        localStorage.setItem('hrms_user', JSON.stringify(user));
-        toast.success(`Account created! Welcome, ${user.name || 'User'}!`);
-        return true;
+        localStorage.setItem('hrms_user', JSON.stringify(userData));
+        toast.success(`Account created! Welcome, ${userData.name || 'User'}!`);
+        return userData;
       }
     } catch (err) {
-      return false;
+      return null;
     } finally {
       setLoading(false);
     }

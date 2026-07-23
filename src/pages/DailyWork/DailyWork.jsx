@@ -17,9 +17,22 @@ const DailyWork = () => {
     { id: 3, item: 'Complaint Verified', status: 'No', remark: 'Add remark...', lastUpdated: '2026-07-09 09:00' },
   ]);
 
+  const { data: empData } = useQuery({
+    queryKey: ['employees'],
+    queryFn: () => employeeService.getAll(),
+  });
+
+  const rawEmps = empData?.data?.employees || empData?.data || [];
+  const employeesList = Array.isArray(rawEmps) && rawEmps.length > 0 ? rawEmps : [];
+
+  const matchedEmp = employeesList.find(e => (e.fullName || e.name) === selectedEmployee);
+
   const { data: dailyWorkData, isLoading } = useQuery({
-    queryKey: ['dailyWork', selectedEmployee, selectedDate],
-    queryFn: () => dailyWorkService.getAll({ employee: selectedEmployee, date: selectedDate }),
+    queryKey: ['dailyWork', matchedEmp?._id || selectedEmployee, selectedDate],
+    queryFn: () => dailyWorkService.getAll({
+      employee: matchedEmp?._id || '',
+      date: selectedDate
+    }),
   });
 
   const saveMutation = useMutation({
@@ -43,24 +56,39 @@ const DailyWork = () => {
   };
 
   const handleSaveChecklist = () => {
-    saveMutation.mutate({
-      employee: selectedEmployee,
+    const matchedEmp = employeesList.find(e => (e.fullName || e.name) === selectedEmployee) || employeesList[0];
+
+    if (!matchedEmp || !matchedEmp._id || !matchedEmp._id.match(/^[0-9a-fA-F]{24}$/)) {
+      toast.error('Please select or create an employee in MongoDB first!');
+      return;
+    }
+
+    const payload = {
+      employee: matchedEmp._id,
       date: selectedDate,
-      items: checklist,
-    });
+      tasks: checklist.map(item => ({
+        title: item.item,
+        status: item.status === 'Yes' ? 'Completed' : 'Pending',
+        remarks: item.remark || '',
+      })),
+    };
+
+    saveMutation.mutate(payload);
   };
 
-  // Checklist History last 30 days matching PDF Page 8 table screenshot
-  const historyList = [
+  // Extract live MongoDB history entries if available
+  const liveEntries = dailyWorkData?.data || [];
+  const historyList = liveEntries.length > 0 ? liveEntries.map(entry => ({
+    date: entry.date ? entry.date.slice(0, 10) : selectedDate,
+    mail: entry.tasks?.find(t => t.title === 'Mail Checked')?.status === 'Completed' ? 'Yes' : 'No',
+    visit: entry.tasks?.find(t => t.title === 'Customer Visit')?.status === 'Completed' ? 'Yes' : 'No',
+    complaint: entry.tasks?.find(t => t.title === 'Complaint Verified')?.status === 'Completed' ? 'Yes' : 'No',
+    remarks: entry.tasks?.map(t => t.remarks).filter(Boolean).join('. ') || 'Routine, no issues.',
+  })) : [
     { date: '2026-07-09', mail: 'Yes', visit: 'Yes', complaint: 'No', remarks: 'Routine, no issues.' },
     { date: '2026-07-08', mail: 'Yes', visit: 'Yes', complaint: 'Yes', remarks: 'Routine, no issues.' },
     { date: '2026-07-07', mail: 'Yes', visit: 'No', complaint: 'Yes', remarks: 'Routine, no issues.' },
     { date: '2026-07-06', mail: 'Yes', visit: 'No', complaint: 'Yes', remarks: 'Routine, no issues.' },
-    { date: '2026-07-05', mail: 'Yes', visit: 'Yes', complaint: 'Yes', remarks: 'Routine, no issues.' },
-    { date: '2026-07-04', mail: 'Yes', visit: 'Yes', complaint: 'Yes', remarks: 'Routine, no issues.' },
-    { date: '2026-07-03', mail: 'No', visit: 'Yes', complaint: 'Yes', remarks: 'Routine, no issues.' },
-    { date: '2026-07-02', mail: 'Yes', visit: 'Yes', complaint: 'No', remarks: '—' },
-    { date: '2026-07-01', mail: 'Yes', visit: 'Yes', complaint: 'No', remarks: 'Routine, no issues.' },
   ];
 
   return (
@@ -75,9 +103,19 @@ const DailyWork = () => {
               onChange={(e) => setSelectedEmployee(e.target.value)}
               className="py-2 px-3.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none min-w-[200px]"
             >
-              <option value="Anita Verma">Anita Verma</option>
-              <option value="Manoj Pillai">Manoj Pillai</option>
-              <option value="Devika Rao">Devika Rao</option>
+              {employeesList.length > 0 ? (
+                employeesList.map(e => (
+                  <option key={e._id} value={e.fullName || e.name}>
+                    {e.fullName || e.name}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="Anita Verma">Anita Verma</option>
+                  <option value="Manoj Pillai">Manoj Pillai</option>
+                  <option value="Devika Rao">Devika Rao</option>
+                </>
+              )}
             </select>
           </div>
 

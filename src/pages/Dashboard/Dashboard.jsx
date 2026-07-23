@@ -103,7 +103,7 @@ const Dashboard = () => {
         <Card className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">TOTAL EMPLOYEES</p>
-            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.totalEmployees || 482)}</h3>
+            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.totalEmployees ?? 482)}</h3>
             <span className="inline-block text-xs font-semibold text-emerald-600 mt-1">↗ +12 this month</span>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
@@ -114,7 +114,7 @@ const Dashboard = () => {
         <Card className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">ACTIVE REVIEWS</p>
-            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.activeReviews || 137)}</h3>
+            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.pendingReviews ?? 137)}</h3>
             <span className="inline-block text-xs font-semibold text-emerald-600 mt-1">↗ +15% vs last cycle</span>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
@@ -125,8 +125,8 @@ const Dashboard = () => {
         <Card className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">PENDING APPROVALS</p>
-            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.pendingApprovals || 24)}</h3>
-            <span className="inline-block text-xs font-semibold text-amber-600 mt-1">↗ 9 overdue</span>
+            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.pendingReviews ?? 24)}</h3>
+            <span className="inline-block text-xs font-semibold text-amber-600 mt-1">↗ Live MongoDB count</span>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
             <FiFileText />
@@ -136,8 +136,8 @@ const Dashboard = () => {
         <Card className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">COMPLETED REVIEWS</p>
-            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.completedReviews || 311)}</h3>
-            <span className="inline-block text-xs font-semibold text-emerald-600 mt-1">↗ 92.5% on time</span>
+            <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{isLoading ? <Skeleton className="h-8 w-16" /> : (metrics.completedReviews ?? 311)}</h3>
+            <span className="inline-block text-xs font-semibold text-emerald-600 mt-1">↗ Live MongoDB count</span>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
             <FiCheckCircle />

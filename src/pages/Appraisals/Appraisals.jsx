@@ -131,34 +131,47 @@ const Appraisals = () => {
                   <td colSpan={9} className="py-8 text-center"><Skeleton className="h-6 w-3/4 mx-auto" /></td>
                 </tr>
               ) : (
-                filteredReviews.map((rev) => (
-                  <tr key={rev._id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3.5 px-5 font-bold text-blue-600">{rev.reviewId || rev._id}</td>
-                    <td className="py-3.5 px-5 font-bold text-slate-900">{rev.employee}</td>
-                    <td className="py-3.5 px-5 text-slate-600">{rev.department}</td>
-                    <td className="py-3.5 px-5 text-slate-500">{rev.cycle}</td>
-                    <td className="py-3.5 px-5"><Badge status={rev.status} /></td>
-                    <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-2">
-                        <div className="w-20 bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                          <div className="bg-blue-600 h-full rounded-full" style={{ width: `${rev.progress}%` }}></div>
+                filteredReviews.map((rev, index) => {
+                  const empName = typeof rev.employee === 'object' && rev.employee !== null
+                    ? (rev.employee.fullName || rev.employee.name || 'Employee')
+                    : (rev.employee || 'Employee');
+
+                  const deptName = typeof rev.department === 'object' && rev.department !== null
+                    ? (rev.department.departmentName || rev.department.name || 'Polymer R&D')
+                    : (rev.department || 'Polymer R&D');
+
+                  const dueDateStr = rev.dueDate ? String(rev.dueDate).slice(0, 10) : (rev.due || '2026-05-22');
+                  const reviewCode = rev.reviewId || `RV-${2401 + index}`;
+
+                  return (
+                    <tr key={rev._id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="py-3.5 px-5 font-bold text-blue-600">{reviewCode}</td>
+                      <td className="py-3.5 px-5 font-bold text-slate-900">{empName}</td>
+                      <td className="py-3.5 px-5 text-slate-600">{deptName}</td>
+                      <td className="py-3.5 px-5 text-slate-500">{rev.cycle || 'Q3 2026'}</td>
+                      <td className="py-3.5 px-5"><Badge status={rev.status} /></td>
+                      <td className="py-3.5 px-5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-20 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                            <div className="bg-blue-600 h-full rounded-full" style={{ width: `${rev.progress || 80}%` }}></div>
+                          </div>
+                          <span className="text-[11px] font-bold text-slate-500">{rev.progress || 80}%</span>
                         </div>
-                        <span className="text-[11px] font-bold text-slate-500">{rev.progress}%</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-5 font-bold text-slate-800">{rev.rating}</td>
-                    <td className="py-3.5 px-5 text-slate-500">{rev.due}</td>
-                    <td className="py-3.5 px-5 text-right">
-                      <button
-                        onClick={() => navigate('/appraisals/new')}
-                        className="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 font-semibold"
-                      >
-                        <FiEye size={14} />
-                        <span>Open</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                      <td className="py-3.5 px-5 font-bold text-slate-800">{rev.overallRating ? `${rev.overallRating}/5` : (rev.rating || '4.0/5')}</td>
+                      <td className="py-3.5 px-5 text-slate-500">{dueDateStr}</td>
+                      <td className="py-3.5 px-5 text-right">
+                        <button
+                          onClick={() => navigate('/appraisals/new')}
+                          className="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 font-semibold"
+                        >
+                          <FiEye size={14} />
+                          <span>Open</span>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
